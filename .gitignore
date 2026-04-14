@@ -18,6 +18,10 @@
 .DS_Store
 *.pem
 
+# large media files
+*.mp4
+*.mp4.asset.json
+
 # debug
 npm-debug.log*
 yarn-debug.log*
