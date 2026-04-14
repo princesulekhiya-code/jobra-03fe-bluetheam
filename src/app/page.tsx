@@ -1,65 +1,44 @@
 import { Header } from "@/components/Header";
 import { HeroSection } from "@/components/HeroSection";
 import { TrustedBySection } from "@/components/TrustedBySection";
+import { StatsSection } from "@/components/StatsSection";
 import { ScoreSection } from "@/components/ScoreSection";
-import { BeforeAfterSection } from "@/components/BeforeAfterSection";
+import { DemoVideoSection } from "@/components/DemoVideoSection";
 import { FeaturesSection } from "@/components/FeaturesSection";
-import { TemplateShowcase } from "@/components/TemplateShowcase";
-import { TestimonialsSection } from "@/components/TestimonialsSection";
-import { PricingSection } from "@/components/PricingSection";
-import { FAQSection } from "@/components/FAQSection";
+import { EvaluationSection } from "@/components/EvaluationSection";
+
 import { HowItWorksSection } from "@/components/HowItWorksSection";
 import { RoadmapSection } from "@/components/RoadmapSection";
+import { WhoIsItForSection } from "@/components/WhoIsItForSection";
+import { IntegrationPartnersSection } from "@/components/IntegrationPartnersSection";
+import { ComparisonSection } from "@/components/ComparisonSection";
+import { TestimonialsSection } from "@/components/TestimonialsSection";
+import { FAQSection } from "@/components/FAQSection";
 import { CTASection } from "@/components/CTASection";
-import { ScrollReveal } from "@/components/ScrollReveal";
 import { Footer } from "@/components/Footer";
+import { ScrollNavDots } from "@/components/ScrollNavDots";
 
-export default function HomePage() {
+export default function Home() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background">
       <Header />
-      <main>
-        <HeroSection />
-        <div id="about">
-          <ScoreSection />
-        </div>
-        <TrustedBySection />
-        <ScrollReveal>
-          <HowItWorksSection />
-        </ScrollReveal>
-        <ScrollReveal>
-          <BeforeAfterSection />
-        </ScrollReveal>
-        <ScrollReveal>
-          <div id="features">
-            <FeaturesSection />
-          </div>
-        </ScrollReveal>
-        <ScrollReveal>
-          <TemplateShowcase />
-        </ScrollReveal>
-        <ScrollReveal>
-          <div id="testimonials">
-            <TestimonialsSection />
-          </div>
-        </ScrollReveal>
-        <ScrollReveal>
-          <div id="pricing">
-            <PricingSection />
-          </div>
-        </ScrollReveal>
-        <ScrollReveal>
-          <FAQSection />
-        </ScrollReveal>
-        <ScrollReveal>
-          <div id="roadmap">
-            <RoadmapSection />
-          </div>
-        </ScrollReveal>
-        <ScrollReveal>
-          <CTASection />
-        </ScrollReveal>
-      </main>
+      <ScrollNavDots />
+      <div id="hero"><HeroSection /></div>
+      <TrustedBySection />
+      <div id="stats"><StatsSection /></div>
+      <div id="score"><ScoreSection /></div>
+      <div id="demo"><DemoVideoSection /></div>
+      <div id="features"><FeaturesSection /></div>
+      <div id="evaluation"><EvaluationSection /></div>
+
+      <div id="how-it-works"><HowItWorksSection /></div>
+      <div id="roadmap"><RoadmapSection /></div>
+      <div id="who-is-it-for"><WhoIsItForSection /></div>
+      <IntegrationPartnersSection />
+      <div id="comparison"><ComparisonSection /></div>
+      <div id="testimonials"><TestimonialsSection /></div>
+      <div id="faq"><FAQSection /></div>
+      <div id="cta"><CTASection /></div>
       <Footer />
     </div>
   );

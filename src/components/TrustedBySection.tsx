@@ -1,33 +1,82 @@
 "use client";
 
-const BRANDS = [
-  "Google", "Microsoft", "Amazon", "Meta", "Apple",
-  "Netflix", "Spotify", "Uber", "Airbnb", "Tesla",
+import { useState } from "react";
+import { SiGoogle, SiMeta, SiApple, SiNetflix, SiSpotify, SiUber, SiAirbnb, SiTesla, SiSlack, SiSalesforce } from "react-icons/si";
+import { FaMicrosoft, FaAmazon } from "react-icons/fa6";
+import { ScrollReveal } from "./ScrollReveal";
+import type { IconType } from "react-icons";
+
+interface Brand {
+  name: string;
+  icon: IconType;
+  color: string;
+}
+
+const BRANDS: Brand[] = [
+  { name: "Google",     icon: SiGoogle,     color: "#4285F4" },
+  { name: "Microsoft",  icon: FaMicrosoft,  color: "#00A4EF" },
+  { name: "Amazon",     icon: FaAmazon,     color: "#FF9900" },
+  { name: "Meta",       icon: SiMeta,       color: "#0081FB" },
+  { name: "Apple",      icon: SiApple,      color: "#A2AAAD" },
+  { name: "Netflix",    icon: SiNetflix,     color: "#E50914" },
+  { name: "Spotify",    icon: SiSpotify,    color: "#1DB954" },
+  { name: "Uber",       icon: SiUber,       color: "#FFFFFF" },
+  { name: "Airbnb",     icon: SiAirbnb,     color: "#FF5A5F" },
+  { name: "Tesla",      icon: SiTesla,      color: "#CC0000" },
+  { name: "Slack",      icon: SiSlack,      color: "#4A154B" },
+  { name: "Salesforce", icon: SiSalesforce, color: "#00A1E0" },
 ];
 
-export function TrustedBySection() {
-  const doubled = [...BRANDS, ...BRANDS];
+function BrandItem({ brand }: { brand: Brand }) {
+  const [hovered, setHovered] = useState(false);
+  const Icon = brand.icon;
 
   return (
-    <section className="py-10 relative overflow-hidden" style={{ background: "#040408" }}>
-      <div className="relative z-10">
-        <p className="text-center text-[10px] font-semibold tracking-[0.25em] uppercase text-slate-500 mb-6">
-          Trusted by professionals at
+    <div
+      className="flex items-center gap-3 whitespace-nowrap select-none cursor-default transition-all duration-500"
+      style={{ opacity: hovered ? 1 : 0.55, transform: hovered ? "scale(1.12)" : "scale(1)" }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <Icon
+        className="w-9 h-9 transition-all duration-500"
+        style={{
+          color: hovered ? brand.color : "hsl(var(--foreground))",
+          filter: hovered ? `drop-shadow(0 0 12px ${brand.color}80)` : "none",
+        }}
+      />
+      <span
+        className="text-[15px] font-semibold tracking-wide transition-all duration-500"
+        style={{ color: hovered ? "hsl(var(--foreground))" : "hsl(var(--foreground))" }}
+      >
+        {brand.name}
+      </span>
+    </div>
+  );
+}
+
+export function TrustedBySection() {
+  return (
+    <section className="py-8 border-y border-border/30 overflow-hidden">
+      <ScrollReveal direction="up" delay={0}>
+        <p className="text-center text-[13px] text-primary/70 tracking-[0.3em] uppercase mb-10 font-semibold">
+          ✦ Trusted by professionals at
         </p>
-
+      </ScrollReveal>
+      <ScrollReveal direction="up" delay={150}>
         <div className="relative">
-          <div className="absolute left-0 top-0 bottom-0 w-24 z-10 pointer-events-none" style={{ background: "linear-gradient(90deg, #040408, transparent)" }} />
-          <div className="absolute right-0 top-0 bottom-0 w-24 z-10 pointer-events-none" style={{ background: "linear-gradient(270deg, #040408, transparent)" }} />
+          <div className="absolute left-0 top-0 bottom-0 w-12 sm:w-24 bg-gradient-to-r from-background to-transparent z-10 pointer-events-none" />
+          <div className="absolute right-0 top-0 bottom-0 w-12 sm:w-24 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none" />
 
-          <div className="flex gap-14 w-max items-center" style={{ animation: "marquee-scroll 25s linear infinite" }}>
-            {doubled.map((brand, i) => (
-              <span key={i} className="text-[13px] font-medium tracking-wide whitespace-nowrap text-slate-500 hover:text-slate-300 transition-colors duration-300 select-none">
-                {brand}
-              </span>
+          <div className="flex gap-8 sm:gap-14 items-center animate-[marquee-scroll_40s_linear_infinite] w-max">
+            {[...BRANDS, ...BRANDS].map((brand, i) => (
+              <BrandItem key={i} brand={brand} />
             ))}
           </div>
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }
+
+export default TrustedBySection;

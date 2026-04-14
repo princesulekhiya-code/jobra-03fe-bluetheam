@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { InteractiveEffects } from "@/components/InteractiveEffects";
+
 import { ThemeProvider } from "@/components/ThemeProvider";
 
 const geistSans = localFont({
@@ -39,7 +39,6 @@ export default function RootLayout({
         style={{ WebkitFontSmoothing: "antialiased", MozOsxFontSmoothing: "grayscale" }}
       >
         <ThemeProvider>
-          <InteractiveEffects />
           {children}
         </ThemeProvider>
       </body>

@@ -1,10 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Search, FileText, Briefcase, MessageSquare, Users,
-  User, Settings, LogOut, Bell, ChevronRight, Moon, Sun,
+  User, Settings, LogOut, Bell, Moon, Sun, ChevronRight, Menu, X,
 } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 
@@ -33,36 +34,48 @@ interface DashboardLayoutProps {
 export function DashboardLayout({ children, userName = "Marcus Vane", headerTitle, hideHeader }: DashboardLayoutProps) {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="flex h-screen bg-[#f4f6fb] dark:bg-slate-950 overflow-hidden">
+    <div className="flex h-screen bg-background overflow-hidden">
+      {/* Mobile sidebar overlay */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-40 bg-black/60 md:hidden" onClick={() => setSidebarOpen(false)} />
+      )}
+
       {/* Sidebar */}
-      <aside className="w-[200px] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col shrink-0 shadow-[1px_0_0_rgba(0,0,0,0.04)]">
+      <aside className={`fixed md:static inset-y-0 left-0 z-50 w-[220px] bg-card border-r border-border flex flex-col shrink-0 transition-transform duration-300 md:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
         {/* Logo */}
-        <div className="px-5 py-5 border-b border-slate-100 dark:border-slate-800">
-          <Link href="/" className="flex items-center gap-2 group">
-            <span className="text-[15px] font-bold text-indigo-600 tracking-tight">Jobra AI</span>
-          </Link>
-          <p className="text-[9px] text-slate-400 dark:text-slate-500 mt-0.5 ml-0.5 font-medium uppercase tracking-wider">AI Career Platform</p>
+        <div className="px-5 py-5 border-b border-border flex items-center justify-between">
+          <div>
+            <Link href="/" className="flex items-center gap-2 group">
+              <span className="text-[15px] font-bold text-primary tracking-tight" style={{ fontFamily: "'Playfair Display', serif" }}>Jobra AI</span>
+            </Link>
+            <p className="text-[9px] text-muted-foreground/60 mt-0.5 ml-0.5 font-medium uppercase tracking-wider">AI Career Platform</p>
+          </div>
+          <button className="md:hidden p-1.5 rounded-lg hover:bg-secondary" onClick={() => setSidebarOpen(false)}>
+            <X className="w-4 h-4 text-muted-foreground" />
+          </button>
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 px-3 py-4 flex flex-col gap-0.5 overflow-y-auto">
+        <nav className="flex-1 px-3 py-4 flex flex-col gap-0.5 overflow-y-auto custom-scrollbar">
           {menuItems.map((item) => {
             const isActive = pathname === item.href || (item.href === "/resume-builder" && pathname?.startsWith("/resume-builder"));
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => setSidebarOpen(false)}
                 className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[12.5px] font-medium transition-all duration-150 group ${
                   isActive
-                    ? "bg-indigo-600 text-white shadow-[0_2px_8px_rgba(99,82,220,0.3)]"
-                    : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-200"
+                    ? "bg-primary text-primary-foreground shadow-[0_2px_8px_hsl(25_55%_58%/0.3)]"
+                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                 }`}
               >
-                <item.icon className={`w-4 h-4 shrink-0 transition-colors ${isActive ? "text-white" : "text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300"}`} />
+                <item.icon className={`w-4 h-4 shrink-0 transition-colors ${isActive ? "text-primary-foreground" : "text-muted-foreground group-hover:text-foreground"}`} />
                 <span className="flex-1">{item.label}</span>
-                {isActive && <ChevronRight className="w-3 h-3 text-white/60" />}
+                {isActive && <ChevronRight className="w-3 h-3 text-primary-foreground/60" />}
               </Link>
             );
           })}
@@ -70,7 +83,7 @@ export function DashboardLayout({ children, userName = "Marcus Vane", headerTitl
 
         {/* Admin section label */}
         <div className="px-5 pt-2 pb-1">
-          <p className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Admin</p>
+          <p className="text-[9px] font-bold text-muted-foreground/50 uppercase tracking-widest">Admin</p>
         </div>
 
         {/* Bottom */}
@@ -81,11 +94,11 @@ export function DashboardLayout({ children, userName = "Marcus Vane", headerTitl
               href={item.href}
               className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[12.5px] font-medium transition-all duration-150 group ${
                 item.isLogout
-                  ? "text-red-400 hover:bg-red-50 dark:hover:bg-red-950 hover:text-red-600"
-                  : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-200"
+                  ? "text-destructive/70 hover:bg-destructive/10 hover:text-destructive"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
-              <item.icon className={`w-4 h-4 shrink-0 ${item.isLogout ? "text-red-400" : "text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300"}`} />
+              <item.icon className={`w-4 h-4 shrink-0 ${item.isLogout ? "text-destructive/70" : "text-muted-foreground group-hover:text-foreground"}`} />
               {item.label}
             </Link>
           ))}
@@ -96,42 +109,45 @@ export function DashboardLayout({ children, userName = "Marcus Vane", headerTitl
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         {/* Top header */}
         {!hideHeader && (
-          <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-6 h-14 flex items-center justify-between shrink-0 shadow-[0_1px_0_rgba(0,0,0,0.04)]">
-            <div className="flex items-center gap-2">
-              <h2 className="text-[14px] font-semibold text-slate-800 dark:text-slate-100">
+          <header className="bg-card border-b border-border px-4 sm:px-6 h-14 flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-3">
+              <button className="md:hidden p-1.5 rounded-lg hover:bg-secondary" onClick={() => setSidebarOpen(true)}>
+                <Menu className="w-5 h-5 text-muted-foreground" />
+              </button>
+              <h2 className="text-[14px] font-semibold text-foreground">
                 {headerTitle || menuItems.find((item) => item.href === pathname)?.label || "Dashboard"}
               </h2>
             </div>
 
             <div className="flex items-center gap-3">
               {/* Search bar */}
-              <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 w-52">
-                <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
+              <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-secondary border border-border w-52">
+                <Search className="w-3.5 h-3.5 text-muted-foreground" />
                 <input
                   placeholder="Search candidates or jobs..."
-                  className="bg-transparent text-[12px] text-slate-500 dark:text-slate-400 outline-none w-full placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                  className="bg-transparent text-[12px] text-foreground outline-none w-full placeholder:text-muted-foreground"
                 />
               </div>
 
               {/* Theme toggle */}
-              <button type="button" onClick={toggleTheme} className="relative p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
-                {theme === "dark" ? <Sun className="w-4 h-4 text-slate-400 dark:text-slate-300" /> : <Moon className="w-4 h-4 text-slate-500" />}
+              <button type="button" onClick={toggleTheme} className="relative p-2 rounded-lg hover:bg-secondary transition-colors">
+                {theme === "dark" ? <Sun className="w-4 h-4 text-primary/70" /> : <Moon className="w-4 h-4 text-muted-foreground" />}
               </button>
 
               {/* Notification */}
-              <button type="button" className="relative p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
-                <Bell className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-                <div className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-red-500" />
+              <button type="button" className="relative p-2 rounded-lg hover:bg-secondary transition-colors">
+                <Bell className="w-4 h-4 text-muted-foreground" />
+                <div className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-primary" />
               </button>
 
               {/* Avatar */}
-              <div className="flex items-center gap-2 pl-2 border-l border-slate-100 dark:border-slate-800">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-[11px] font-bold text-white shadow-sm">
+              <div className="flex items-center gap-2 pl-2 border-l border-border">
+                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-primary to-warm-dim flex items-center justify-center text-[11px] font-bold text-primary-foreground shadow-sm">
                   {userName.split(" ").map((n) => n[0]).join("")}
                 </div>
                 <div className="hidden md:block">
-                  <p className="text-[12px] font-semibold text-slate-700 dark:text-slate-200">{userName}</p>
-                  <p className="text-[10px] text-slate-400 dark:text-slate-500">hr@company.com</p>
+                  <p className="text-[12px] font-semibold text-foreground">{userName}</p>
+                  <p className="text-[10px] text-muted-foreground">hr@company.com</p>
                 </div>
               </div>
             </div>
@@ -142,12 +158,12 @@ export function DashboardLayout({ children, userName = "Marcus Vane", headerTitl
         <main className="flex-1 overflow-y-auto custom-scrollbar">{children}</main>
 
         {/* Footer */}
-        <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-2.5 flex justify-between items-center shrink-0">
-          <p className="text-[10px] text-slate-400 dark:text-slate-500">&copy; 2024 JOBRA Inc. All rights reserved.</p>
-          <div className="flex gap-4 text-[10px] text-slate-400 dark:text-slate-500">
-            <span className="hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer transition-colors">Terms</span>
-            <span className="hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer transition-colors">Privacy</span>
-            <span className="hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer transition-colors">Status</span>
+        <footer className="border-t border-border bg-card px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row justify-between items-center gap-1 shrink-0">
+          <p className="text-[10px] text-muted-foreground/60">&copy; 2026 JOBRA Intelligence. All rights reserved.</p>
+          <div className="flex gap-4 text-[10px] text-muted-foreground/60">
+            <span className="hover:text-muted-foreground cursor-pointer transition-colors">Terms</span>
+            <span className="hover:text-muted-foreground cursor-pointer transition-colors">Privacy</span>
+            <span className="hover:text-muted-foreground cursor-pointer transition-colors">Status</span>
           </div>
         </footer>
       </div>

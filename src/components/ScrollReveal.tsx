@@ -16,7 +16,6 @@ export function ScrollReveal({ children, className = "", delay = 0, direction = 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -26,27 +25,31 @@ export function ScrollReveal({ children, className = "", delay = 0, direction = 
       },
       { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
     );
-
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  const transforms: Record<string, string> = {
-    up: "translate-y-8",
-    left: "-translate-x-8",
-    right: "translate-x-8",
-    none: "",
+  const initial: Record<string, string> = {
+    up: "translate3d(0, 32px, 0)",
+    left: "translate3d(-32px, 0, 0)",
+    right: "translate3d(32px, 0, 0)",
+    none: "translate3d(0, 0, 0)",
   };
 
   return (
     <div
       ref={ref}
-      className={`transition-all duration-700 ${
-        visible ? "opacity-100 translate-y-0 translate-x-0" : `opacity-0 ${transforms[direction]}`
-      } ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
+      className={className}
+      style={{
+        opacity: visible ? 1 : 0,
+        transform: visible ? "translate3d(0, 0, 0)" : initial[direction],
+        transition: `opacity 0.7s ease-out ${delay}ms, transform 0.7s ease-out ${delay}ms`,
+        willChange: "opacity, transform",
+      }}
     >
       {children}
     </div>
   );
 }
+
+export default ScrollReveal;

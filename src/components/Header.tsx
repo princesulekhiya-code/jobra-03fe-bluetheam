@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { Menu, X, ChevronDown, FileSearch, FileText, Mic, Briefcase, Zap, Crown, Building2, Users, Lightbulb, Award, ArrowRight } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import { Menu, X, ChevronDown, FileSearch, FileText, Mic, Briefcase, Zap, Crown, Building2, Users, Lightbulb, Award } from "lucide-react";
 
 const SERVICE_ITEMS = [
   { label: "Resume Analysis", href: "/resume-analysis", desc: "AI-powered ATS score & optimization", icon: FileSearch },
@@ -25,222 +25,121 @@ const ABOUT_ITEMS = [
 
 function NavDropdown({ trigger, children }: { trigger: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
-  const timeout = useRef<NodeJS.Timeout>();
-
+  const timeout = useRef<ReturnType<typeof setTimeout>>(undefined);
   const enter = () => { clearTimeout(timeout.current); setOpen(true); };
   const leave = () => { timeout.current = setTimeout(() => setOpen(false), 120); };
 
-  useEffect(() => () => clearTimeout(timeout.current), []);
-
   return (
     <div className="relative" onMouseEnter={enter} onMouseLeave={leave}>
-      <button
-        className={`flex items-center gap-1 text-[14px] font-medium transition-colors duration-200 ${
-          open ? "text-white" : "text-[#8a8f98] hover:text-white"
-        }`}
-      >
+      <button className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors" style={{ fontFamily: "'Inter', system-ui, sans-serif" }} aria-label={`Open ${trigger} menu`}>
         {trigger}
-        <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+        <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
       </button>
-
-      <div
-        className={`absolute top-full left-1/2 -translate-x-1/2 pt-3 z-50 transition-all duration-200 ${
-          open ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-1 pointer-events-none"
-        }`}
-      >
-        <div className="w-[300px] rounded-xl border border-white/[0.06] py-1.5" style={{ background: "#111116" }}>
+      {open && (
+        <div className="absolute top-full left-0 mt-2 w-72 glass-card rounded-xl p-2 z-50">
           {children}
         </div>
-      </div>
+      )}
     </div>
   );
 }
 
-export function Header() {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+function DropdownItem({ item }: { item: { label: string; href: string; desc: string; icon: React.ElementType<{ className?: string }>; tag?: string } }) {
+  const Icon = item.icon;
+  const isHash = item.href.startsWith("#");
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const scrollTo = (href: string) => {
-    setMobileOpen(false);
-    if (!href.startsWith("#")) return;
-    document.getElementById(href.replace("#", ""))?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const handleClick = (e: React.MouseEvent) => {
+    if (isHash) {
+      e.preventDefault();
+      const id = item.href.replace("#", "");
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
-  return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? "border-b border-white/[0.04]" : "border-b border-transparent"
-      }`}
-      style={{ background: scrolled ? "rgba(4,4,8,0.92)" : "rgba(4,4,8,0.7)", backdropFilter: "blur(12px)" }}
-    >
-      <div className="w-full max-w-[1200px] mx-auto px-5 md:px-8 h-[56px] flex items-center justify-between">
+  const content = (
+    <div className="flex items-start gap-3 p-3 rounded-lg hover:bg-accent/50 transition-colors cursor-pointer">
+      <Icon className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+      <div>
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium text-foreground" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>{item.label}</span>
+          {item.tag && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary">{item.tag}</span>}
+        </div>
+        <p className="text-xs text-muted-foreground mt-0.5" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>{item.desc}</p>
+      </div>
+    </div>
+  );
+  return isHash ? <a href={item.href} onClick={handleClick}>{content}</a> : <Link href={item.href}>{content}</Link>;
+}
 
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 shrink-0 group">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="opacity-90 group-hover:opacity-100 transition-opacity">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15l-1-1 4-4-4-4 1-1 5 5-5 5z" fill="white" fillOpacity="0.85" />
-          </svg>
+export function Header() {
+  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const h = () => {
+      const y = window.scrollY;
+      setScrolled(y > 20);
+      setHidden(y > 100 && y > lastScrollY.current);
+      lastScrollY.current = y;
+    };
+    window.addEventListener("scroll", h, { passive: true });
+    return () => window.removeEventListener("scroll", h);
+  }, []);
+
+  return (
+    <header className={`fixed left-0 right-0 z-50 transition-all duration-500 ${hidden ? "-top-20" : "top-0"} ${scrolled ? "bg-background/90 backdrop-blur-xl border-b border-border/50 shadow-lg shadow-background/20" : "bg-background/60 backdrop-blur-md"}`}>
+      <div className="w-full px-4 sm:px-8 md:px-16 lg:px-24 h-16 flex items-center justify-between">
+        <Link href="/" className="text-xl font-bold tracking-tight shrink-0" style={{ fontFamily: "'Playfair Display', serif" }}>
+          <span className="warm-text">JOBRA</span>
         </Link>
 
-        {/* Center nav */}
-        <nav className="hidden lg:flex items-center gap-8">
-          {/* Services dropdown */}
+        <nav className="hidden md:flex items-center gap-8">
           <NavDropdown trigger="Services">
-            {SERVICE_ITEMS.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className="flex items-center gap-3 px-4 py-2.5 hover:bg-white/[0.04] transition-colors group"
-              >
-                <div className="w-7 h-7 rounded-lg bg-white/[0.04] flex items-center justify-center shrink-0">
-                  <item.icon className="w-3.5 h-3.5 text-[#6a6f7a] group-hover:text-white transition-colors" />
-                </div>
-                <div>
-                  <span className="text-[13px] font-medium text-[#c8cad0] group-hover:text-white transition-colors block">{item.label}</span>
-                  <span className="text-[11px] text-[#52565e]">{item.desc}</span>
-                </div>
-              </Link>
-            ))}
+            {SERVICE_ITEMS.map((item) => <DropdownItem key={item.label} item={item} />)}
           </NavDropdown>
-
-          {/* Price dropdown */}
-          <NavDropdown trigger="Price">
-            {PRICE_ITEMS.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                onClick={() => scrollTo(item.href)}
-                className="flex items-center gap-3 px-4 py-2.5 hover:bg-white/[0.04] transition-colors group"
-              >
-                <div className="w-7 h-7 rounded-lg bg-white/[0.04] flex items-center justify-center shrink-0">
-                  <item.icon className="w-3.5 h-3.5 text-[#6a6f7a] group-hover:text-white transition-colors" />
-                </div>
-                <div className="flex-1">
-                  <span className="text-[13px] font-medium text-[#c8cad0] group-hover:text-white transition-colors block">{item.label}</span>
-                  <span className="text-[11px] text-[#52565e]">{item.desc}</span>
-                </div>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.04] text-[#8a8f98] border border-white/[0.06]">{item.tag}</span>
-              </Link>
-            ))}
+          <NavDropdown trigger="Pricing">
+            {PRICE_ITEMS.map((item) => <DropdownItem key={item.label} item={item} />)}
           </NavDropdown>
-
-          {/* About dropdown */}
           <NavDropdown trigger="About">
-            {ABOUT_ITEMS.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                onClick={() => scrollTo(item.href)}
-                className="flex items-center gap-3 px-4 py-2.5 hover:bg-white/[0.04] transition-colors group"
-              >
-                <div className="w-7 h-7 rounded-lg bg-white/[0.04] flex items-center justify-center shrink-0">
-                  <item.icon className="w-3.5 h-3.5 text-[#6a6f7a] group-hover:text-white transition-colors" />
-                </div>
-                <div>
-                  <span className="text-[13px] font-medium text-[#c8cad0] group-hover:text-white transition-colors block">{item.label}</span>
-                  <span className="text-[11px] text-[#52565e]">{item.desc}</span>
-                </div>
-              </Link>
-            ))}
+            {ABOUT_ITEMS.map((item) => <DropdownItem key={item.label} item={item} />)}
           </NavDropdown>
         </nav>
 
-        {/* Right side: Login + Get Started */}
-        <div className="hidden lg:flex items-center gap-3">
-          <Link
-            href="/login"
-            className="text-[13.5px] font-medium text-[#8a8f98] hover:text-white transition-colors duration-200"
-          >
-            Login
-          </Link>
-          <Link
-            href="/login"
-            className="flex items-center gap-1.5 px-5 py-[7px] rounded-full text-[13px] font-semibold text-[#0a0a0f] transition-all duration-200 hover:opacity-90"
-            style={{ background: "#e8e8ec" }}
-          >
-            Get Started
-          </Link>
-        </div>
-
-        {/* Mobile toggle */}
-        <button
-          type="button"
-          className="lg:hidden text-[#8a8f98] hover:text-white p-2 rounded-lg transition-colors"
-          onClick={() => setMobileOpen(!mobileOpen)}
-        >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
-      </div>
-
-      {/* Mobile menu */}
-      <div className={`lg:hidden overflow-hidden transition-all duration-300 ${mobileOpen ? "max-h-[80vh] opacity-100" : "max-h-0 opacity-0"}`}>
-        <div className="border-t border-white/[0.04] px-5 pb-5 pt-3" style={{ background: "#070710" }}>
-          <MobileSection title="Services" items={SERVICE_ITEMS} onClose={() => setMobileOpen(false)} />
-          <MobileSection title="Price" items={PRICE_ITEMS} onClose={() => setMobileOpen(false)} scrollTo={scrollTo} />
-          <MobileSection title="About" items={ABOUT_ITEMS} onClose={() => setMobileOpen(false)} scrollTo={scrollTo} />
-          <div className="flex gap-2 mt-4 pt-3 border-t border-white/[0.04]">
+        <div className="hidden md:flex items-center">
+          <div className="flex items-center gap-0 rounded-full border border-border/60 bg-muted/30 backdrop-blur-sm" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+            <span className="text-sm text-muted-foreground px-5 py-2">AI-Powered Career Tools</span>
             <Link
               href="/login"
-              className="flex-1 text-center text-[13.5px] font-medium text-[#c8cad0] py-2.5 rounded-full border border-white/[0.06] hover:bg-white/[0.04] transition-colors"
-              onClick={() => setMobileOpen(false)}
-            >
-              Login
-            </Link>
-            <Link
-              href="/login"
-              className="flex-1 text-center text-[13px] font-semibold py-2.5 rounded-full text-[#0a0a0f]"
-              style={{ background: "#e8e8ec" }}
-              onClick={() => setMobileOpen(false)}
+              aria-label="Get Started with JOBRA"
+              className="text-sm font-medium bg-foreground text-background rounded-full px-5 py-2 hover:opacity-90 transition-opacity"
             >
               Get Started
             </Link>
           </div>
         </div>
+
+        <button className="md:hidden text-foreground" onClick={() => setMobileOpen(!mobileOpen)} aria-label={mobileOpen ? "Close menu" : "Open menu"}>
+          {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
       </div>
+
+      {mobileOpen && (
+        <div className="md:hidden bg-background/95 backdrop-blur-xl border-t border-border p-6 space-y-4">
+          {SERVICE_ITEMS.map((item) => (
+            <Link key={item.label} href={item.href} className="block text-sm text-muted-foreground hover:text-foreground py-2" onClick={() => setMobileOpen(false)}>
+              {item.label}
+            </Link>
+          ))}
+          <div className="pt-4 border-t border-border">
+            <Link href="/login" className="block px-4 py-2 rounded-full bg-foreground text-background text-sm font-semibold text-center" onClick={() => setMobileOpen(false)}>Get Started</Link>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
 
-function MobileSection({ title, items, onClose, scrollTo }: {
-  title: string;
-  items: { label: string; href: string; desc: string; icon: React.ComponentType<{ className?: string }> }[];
-  onClose: () => void;
-  scrollTo?: (href: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <div className="border-b border-white/[0.04]">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        className="flex items-center justify-between w-full text-[14px] font-medium text-[#c8cad0] px-3 py-3 transition-colors"
-      >
-        {title}
-        <ChevronDown className={`w-4 h-4 text-[#52565e] transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
-      </button>
-      <div className={`overflow-hidden transition-all duration-300 ${open ? "max-h-[400px] opacity-100 pb-2" : "max-h-0 opacity-0"}`}>
-        {items.map((child) => (
-          <Link
-            key={child.label}
-            href={child.href}
-            onClick={() => { onClose(); scrollTo?.(child.href); }}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/[0.04] transition-colors"
-          >
-            <child.icon className="w-4 h-4 text-[#6a6f7a]" />
-            <div>
-              <span className="text-[13px] font-medium text-[#c8cad0] block">{child.label}</span>
-              <span className="text-[11px] text-[#52565e]">{child.desc}</span>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
-}
+export default Header;

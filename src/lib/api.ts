@@ -6,124 +6,96 @@ function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 60
   return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
 }
 
-export interface ScoreBreakdown {
-  FORMAT: string;
-  SKILLS: string;
-  EXPERIENCE: string;
-  EDUCATION: string;
+export interface ResumeHealth {
+  Content_Percent: number;
+  ATS_Parse_Rate: string;
+  Quantifying_Impact: string;
+  Repetition: string;
+  Spelling_Grammar: string;
 }
 
-export interface MissingKeywords {
-  SUMMARY?: string;
-  SKILLS?: string;
-  EXPERIENCE?: string;
-  PROJECTS?: string;
+export interface ScoreBreakdown {
+  FORMAT: number;
+  SKILLS: number;
+  EXPERIENCE: number;
+  EDUCATION: number;
 }
 
 export interface ATSAnalysis {
   ATS_Score: number;
-  Summary: string | string[];
-  Suggestions_for_Improvement: string | string[];
+  Summary: string;
+  Resume_Health: ResumeHealth;
+  Suggestions_for_Improvement: string[];
   Score_Breakdown: ScoreBreakdown;
-  Missing_Keywords: MissingKeywords;
-  Achievements_or_Certifications: string | string[];
-  Resume_Strength: string | string[];
+  Missing_Keywords: string[];
+  Achievements_or_Certifications: string[];
+  Resume_Strength: string[];
   Key_Skills: string[];
-}
-
-export interface AnalysisResponse {
-  analysis: ATSAnalysis;
-  analysis_id: string;
-  can_improve?: boolean;
-  improvement_link?: string;
-  job_role?: string;
+  Repeated_Word_Frequency: Record<string, number>;
+  Word_Replacement_Suggestions: string[];
 }
 
 export interface RoleItem {
-  id: number;
+  id: string;
   title: string;
+  skills?: string[];
 }
 
 export interface RolesResponse {
   roles: RoleItem[];
 }
 
-export interface ImprovedResumeResponse {
-  improved_resume: Record<string, unknown>;
-}
-
 export async function fetchRoles(): Promise<RolesResponse> {
-  const res = await fetchWithTimeout(`${API_BASE}/roles`, {}, 10000);
+  const res = await fetchWithTimeout(`${API_BASE}/roles`, {}, 30000);
   if (!res.ok) throw new Error("Failed to fetch roles");
-  return res.json();
-}
-
-export async function analyzeGeneral(file: File): Promise<AnalysisResponse> {
-  const formData = new FormData();
-  formData.append("resume", file);
-  const res = await fetchWithTimeout(`${API_BASE}/analyze/general`, { method: "POST", body: formData }, 120000);
-  if (res.status === 422) {
-    const data = await res.json();
-    throw new Error(data.error || "Not a valid resume");
-  }
-  if (!res.ok) throw new Error("Analysis failed");
   const data = await res.json();
-  return normalizeAnalysis(data);
-}
-
-function normalizeAnalysis(data: AnalysisResponse): AnalysisResponse {
-  if (Array.isArray(data.analysis)) {
-    data.analysis = data.analysis[0];
-  }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const analysis = data.analysis as any;
-  if (analysis?.error) {
-    throw new Error(analysis.error);
-  }
-  if (!analysis?.ATS_Score && analysis?.ATS_Score !== 0) {
-    throw new Error("Analysis failed — invalid response from server");
-  }
+  if (Array.isArray(data)) return { roles: data };
   return data;
 }
 
-export async function analyzeWithRole(file: File, roleId: number): Promise<AnalysisResponse> {
+export async function analyzeGeneral(file: File): Promise<ATSAnalysis> {
   const formData = new FormData();
-  formData.append("resume", file);
-  formData.append("role_id", roleId.toString());
-  const res = await fetchWithTimeout(`${API_BASE}/analyze/with-role`, { method: "POST", body: formData }, 120000);
-  if (res.status === 422) {
-    const data = await res.json();
-    throw new Error(data.error || "Not a valid resume");
+  formData.append("file", file);
+  const res = await fetchWithTimeout(`${API_BASE}/analyse/general`, { method: "POST", body: formData }, 180000);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Analysis failed");
   }
-  if (!res.ok) throw new Error("Analysis failed");
-  const data = await res.json();
-  return normalizeAnalysis(data);
+  return validateAnalysis(await res.json());
 }
 
-export async function analyzeWithJD(file: File, jobDescription: string): Promise<AnalysisResponse> {
+export async function analyzeWithRole(file: File, roleId: string): Promise<ATSAnalysis> {
   const formData = new FormData();
-  formData.append("resume", file);
+  formData.append("file", file);
+  formData.append("role", roleId);
+  const res = await fetchWithTimeout(`${API_BASE}/analyse/with-role`, { method: "POST", body: formData }, 180000);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Analysis failed");
+  }
+  return validateAnalysis(await res.json());
+}
+
+export async function analyzeWithJD(file: File, roleId: string, jobDescription: string): Promise<ATSAnalysis> {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("role", roleId);
   formData.append("job_description", jobDescription);
-  const res = await fetchWithTimeout(`${API_BASE}/analyze/with-jd`, { method: "POST", body: formData }, 120000);
-  if (res.status === 422) {
-    const data = await res.json();
-    throw new Error(data.error || "Not a valid resume");
+  const res = await fetchWithTimeout(`${API_BASE}/analyse/with-jd`, { method: "POST", body: formData }, 180000);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Analysis failed");
   }
-  if (!res.ok) throw new Error("Analysis failed");
-  const data = await res.json();
-  return normalizeAnalysis(data);
+  return validateAnalysis(await res.json());
 }
 
-export async function improveResume(analysisId: string): Promise<ImprovedResumeResponse> {
-  const res = await fetchWithTimeout(`${API_BASE}/direct-improve/${analysisId}`, {}, 120000);
-  if (res.status === 404) throw new Error("Analysis expired");
-  if (!res.ok) throw new Error("Improvement failed");
-  return res.json();
-}
-
-export function parseScore(scoreStr: string): number {
-  const match = scoreStr?.match(/(\d+)/);
-  return match ? parseInt(match[1], 10) : 0;
+function validateAnalysis(data: ATSAnalysis): ATSAnalysis {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  if ((data as any)?.error) throw new Error((data as any).error);
+  if (!data?.ATS_Score && data?.ATS_Score !== 0) {
+    throw new Error("Analysis failed — invalid response from server");
+  }
+  return data;
 }
 
 export function toArray(val: string | string[] | undefined): string[] {

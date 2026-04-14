@@ -148,15 +148,14 @@ export function TemplateShowcase() {
   };
 
   return (
-    <section className="py-24 px-6 cosmic-bg grid-bg relative overflow-hidden">
+    <section className="py-14 px-6 cosmic-bg grid-bg relative overflow-hidden">
       <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
 
       <div className="max-w-6xl mx-auto relative z-10">
         <div className="text-center mb-14">
-          <p className="text-[11px] font-bold tracking-[0.3em] uppercase text-slate-400 mb-5">✦ 22 Professional Templates</p>
+          <p className="text-[11px] font-bold tracking-[0.3em] uppercase text-primary/70 mb-5">✦ 22 Professional Templates</p>
           <h2
-            className="text-3xl md:text-4xl font-bold text-foreground mb-4 tracking-tight"
-            style={{ fontFamily: "var(--font-abhaya)" }}
+            className="section-heading mt-4"
           >
             Beautiful templates for{" "}
             <span className="bg-gradient-to-r from-primary via-purple-400 to-purple-300 bg-clip-text text-transparent">
